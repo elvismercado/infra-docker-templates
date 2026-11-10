@@ -1,19 +1,20 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/recyclarr/recyclarr/master/schemas/settings-schema.json
-
-# https://recyclarr.dev/reference/settings/#schema
+# yaml-language-server: $schema=https://raw.githubusercontent.com/recyclarr/recyclarr/v8.8.1/schemas/settings-schema.json
 
 # Edit this file to customize the behavior of Recyclarr beyond its defaults
-# For the settings file reference guide, visit the link to the wiki below:
-# https://recyclarr.dev/wiki/yaml/settings-reference/
+# Settings reference: https://recyclarr.dev/reference/settings/
 
-# repositories:
-#   trash_guides:
-#     clone_url: https://github.com/elvismercado/TRaSH-Guides.git # has customized custom formats
-#     branch: add-custom-formats
-#   config_templates:
-#     clone_url: https://github.com/recyclarr/config-templates.git
-#     branch: master
+# Recyclarr v8 removed the v7 `repositories:` setting; use `resource_providers` instead.
+# Example (disabled): use a TRaSH-Guides fork with customized custom formats instead of the default.
+# resource_providers:
+#   - name: trash-guides-fork
+#     type: trash-guides
+#     clone_url: https://github.com/elvismercado/TRaSH-Guides.git
+#     reference: add-custom-formats
+#     replace_default: true
 
+# Local custom formats (JSON files, searched recursively). Later providers win for duplicate trash_ids.
+# Note: `/config/custom-formats/radarr` and `/config/custom-formats/sonarr` are optional; create them
+# only if you add service-specific custom formats.
 resource_providers:
   - name: radarr-cfs
     type: custom-formats
@@ -30,7 +31,7 @@ resource_providers:
     path: /config/custom-formats/shared
     service: radarr
 
-  - name: shared-rasonarrdarr-cfs
+  - name: shared-sonarr-cfs
     type: custom-formats
     path: /config/custom-formats/shared
     service: sonarr

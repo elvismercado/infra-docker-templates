@@ -1,20 +1,16 @@
-# Found here: https://github.com/recyclarr/config-templates/blob/master/sonarr/templates/web-1080p-v4.yml
+# Recyclarr v8 configuration: WEB-1080p (Sonarr v4)
+# Originally based on the v7 config-templates `sonarr-v4-quality-profile-web-1080p`,
+# `sonarr-quality-definition-series` and `sonarr-v4-custom-formats-web-1080p` includes. Recyclarr v8
+# removed official `include: - template:` support, so their content is inlined below.
+# Quality profile is intentionally name-based (not guide-backed) to keep the existing profile name.
+# Documentation: https://recyclarr.dev
+# Config reference: https://recyclarr.dev/reference/configuration/
 
-###################################################################################################
-# Recyclarr Configuration Template: WEB-1080p (V4)                                                #
-# Updated: 2024-10-02                                                                             #
-# Documentation: https://recyclarr.dev                                                            #
-# Note: If you are using multiple profiles in a single instance, please read the following        #
-# documentation about file merging:                                                               #
-# https://recyclarr.dev/reference/config-examples/#merge-single-instance                          #
-# This config file is for use with Sonarr V4 only                                                 #
-###################################################################################################
-
-# Instance Definition: https://recyclarr.dev/reference/configuration/basic/
 sonarr:
   media_sonarr_series_hd:
+    # v8: only deletes custom formats previously synced by Recyclarr (tracked in its state) that are
+    # no longer in this config (or were removed from the TRaSH Guides). Manual CFs are never deleted.
     delete_old_custom_formats: true
-    replace_existing_custom_formats: true
 
     media_naming:
       series: jellyfin-tvdb
@@ -25,16 +21,62 @@ sonarr:
         daily: default
         anime: default
 
-    include:
-      # Comment out any of the following includes to disable them
-      - template: sonarr-quality-definition-series
-      # Choose between the standard or alternative quality profile setup (choose one only)
-      - template: sonarr-v4-quality-profile-web-1080p
-      # - template: sonarr-v4-quality-profile-web-1080p-alternative
-      - template: sonarr-v4-custom-formats-web-1080p
+    quality_definition:
+      type: series
 
-# Custom Formats: https://recyclarr.dev/reference/configuration/custom-formats/
+    quality_profiles:
+      - name: WEB-1080p
+        reset_unmatched_scores:
+          enabled: true
+        upgrade:
+          allowed: true
+          until_quality: WEB 1080p
+          until_score: 10000
+        min_format_score: 0
+        quality_sort: top
+        qualities:
+          - name: WEB 1080p
+            qualities:
+              - WEBDL-1080p
+              - WEBRip-1080p
+
     custom_formats:
+      # Former `sonarr-v4-custom-formats-web-1080p` include. The ids this config assigns itself
+      # further below (Repack/Proper, Repack2, Repack3, LQ, LQ (Release Title), x265 (HD), AV1) are
+      # not repeated here: the first assignment of a custom format in a profile wins.
+      - trash_ids:
+          # Unwanted
+          - 85c61753df5da1fb2aab6f2a47426b09 # BR-DISK
+          - fbcb31d8dabd2a319072b84fc0b7249c # Extras
+
+          # Streaming Services
+          - d660701077794679fd59e8bdf4ce3a29 # AMZN
+          - f67c9ca88f463a48346062e8ad07713f # ATVP
+          - 77a7b25585c18af08f60b1547bb9b4fb # CC
+          - 36b72f59f4ea20aad9316f475f2d9fbb # DCU
+          - dc5f2bb0e0262155b5fedd0f6c5d2b55 # DSCP
+          - 89358767a60cc28783cdc3d0be9388a4 # DSNP
+          - 7a235133c87f7da4c8cccceca7e3c7a6 # HBO
+          - a880d6abc21e7c16884f3ae393f84179 # HMAX
+          - f6cce30f1733d5c8194222a7507909bb # Hulu
+          - 0ac24a2a68a9700bcb7eeca8e5cd644c # iT
+          - 81d1fbf600e2540cee87f3a23f9d3c1c # MAX
+          - d34870697c9db575f17700212167be23 # NF
+          - 1656adc6d7bb2c8cca6acfb6592db421 # PCOK
+          - c67a75ae4a1715f2bb4d492755ba4195 # PMTP
+          - ae58039e1319178e6be73caab5c42166 # SHO
+          - 1efe8da11bfd74fbbcd4d8117ddb9213 # STAN
+          - 9623c5c9cac8e939c1b9aedd32f640bf # SYFY
+          - 218e93e5702f44a68ad9e3c6ba87d2f0 # HD Streaming Boost
+
+          # HQ Source Groups
+          - e6258996055b9fbab7e9cb2f75819294 # WEB Tier 01
+          - 58790d4e2fdcd9733aa7ae68ba2bb503 # WEB Tier 02
+          - d84935abd3f8556dcd51d4f27e22d0a6 # WEB Tier 03
+          - d0c516558625b04b363fa6c5c2c7cfd4 # WEB Scene
+        assign_scores_to:
+          - name: WEB-1080p
+
       # Optional
       - trash_ids:
           # - 32b367365729d530ca1c124a0b180c64 # Bad Dual Groups

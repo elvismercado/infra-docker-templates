@@ -1,22 +1,24 @@
 # Media Stack
 
 # Containers
-# - Huntarr
 # - Jellyfin
 # - Seerr
-# - Kavita
+# - sh-seekarr (HD + Anime)
 # - Gluetun
+# - NZBGet
 # - Transmission
 # - FlareSolverr
-# - Autobrr
 # - Prowlarr
-# - Lidarr
-# - Readarr
-# - Radarr
-# - Sonarr
+# - Radarr (HD + Anime HD)
+# - Sonarr (HD + Anime HD)
 # - Recyclarr
-# - Bazarr
-# - Homarr
+# - Bazarr (HD + Anime HD)
+#
+# Optional, commented out below
+# - Kavita
+# - Autobrr
+# - Lidarr
+# - Transmission Lat-Team
 
 # This setup is for running in my Unraid server
 
@@ -67,10 +69,11 @@ services:
     extends:
       file: downloaders/transmission.yml
       service: transmission
-  transmission-lat-team:
-    extends:
-      file: downloaders/transmission.yml
-      service: transmission-lat-team
+
+  # transmission-lat-team:
+  #   extends:
+  #     file: downloaders/transmission.yml
+  #     service: transmission-lat-team
 
   flaresolverr:
     extends:
@@ -119,20 +122,6 @@ services:
   #   extends:
   #     file: managers/lidarr.yml
   #     service: lidarr
-
-  # readarr-books:
-  #   extends:
-  #     file: managers/readarr.yml
-  #     service: readarr-books
-  # readarr-audiobooks:
-  #   extends:
-  #     file: managers/readarr.yml
-  #     service: readarr-audiobooks
-
-  # homarr:
-  #   extends:
-  #     file: dashboards/homarr.yml
-  #     service: homarr
 
   bazarr-anime-hd:
     extends:

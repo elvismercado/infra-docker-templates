@@ -3,9 +3,6 @@
 
 x-base-env: &base-env
   TZ: ${TZ:-Europe/London}
-  PUID: ${UID}
-  PGID: ${GID}
-  UMASK: ${UMASK}
 
 services:
   autobrr:

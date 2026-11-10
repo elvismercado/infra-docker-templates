@@ -5,7 +5,6 @@ x-base-env: &base-env
   TZ: ${TZ:-Europe/London}
   PUID: ${UID}
   PGID: ${GID}
-  UMASK: ${UMASK}
 
 # https://github.com/qdm12/gluetun-wiki/tree/main/setup/providers
 x-vpn: &vpn
@@ -40,13 +39,15 @@ x-control-server: &control-server
   HTTP_CONTROL_SERVER_ADDRESS: ${HTTP_CONTROL_SERVER_ADDRESS:-:8000}
   HTTP_CONTROL_SERVER_LOG: ${HTTP_CONTROL_SERVER_LOG:-on} # on,off
   HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH: ${HTTP_CONTROL_SERVER_AUTH_CONFIG_FILEPATH:-}
-  HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: ${HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE:-'{"auth":"none"}'}
+  # Empty = no default role: routes not in gluetun-auth-config.toml answer 401 (settings GETs leak VPN secrets).
+  # Opt-in admin role (set in .env, JSON without "routes"): {"auth":"apikey","apikey":"CHANGE_ME"} (header X-API-Key)
+  HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE: ${HTTP_CONTROL_SERVER_AUTH_DEFAULT_ROLE:-}
 
 # https://github.com/qdm12/gluetun-wiki/blob/main/setup/options/dns.md
 x-dns: &dns
-  DOT: ${DOT:-on} # on,off
-  DOT_PROVIDERS: ${DOT_PROVIDERS:-quad9} # cloudflare, google, quad9, quadrant, cleanbrowsing
-  DOT_CACHING: ${DOT_CACHING:-on}
+  DNS_SERVER: ${DNS_SERVER:-on} # on,off (forwarder; upstream protocol is DNS_UPSTREAM_RESOLVER_TYPE, default dot)
+  DNS_UPSTREAM_RESOLVERS: ${DNS_UPSTREAM_RESOLVERS:-quad9} # cloudflare, google, quad9, quadrant, libredns, opendns
+  DNS_CACHING: ${DNS_CACHING:-on}
   DNS_UPDATE_PERIOD: ${DNS_UPDATE_PERIOD:-24h}
   BLOCK_MALICIOUS: ${BLOCK_MALICIOUS:-on}
   BLOCK_SURVEILLANCE: ${BLOCK_SURVEILLANCE:-on}
@@ -54,10 +55,7 @@ x-dns: &dns
   DNS_UNBLOCK_HOSTNAMES: ${DNS_UNBLOCK_HOSTNAMES:-}
 
 x-healthcheck: &healthcheck
-  HEALTH_TARGET_ADDRESS: ${HEALTH_TARGET_ADDRESS:-cloudflare.com:443}	# Address to ping on every internal health check
-  HEALTH_VPN_DURATION_INITIAL: 6s	# Initial duration to wait for the VPN to be ready before restarting it
-  HEALTH_VPN_DURATION_ADDITION: 5s # Additional duration to add to the wait time for each consecutive failure of the VPN
-  HEALTH_SUCCESS_WAIT_DURATION: 5s # Duration to wait after a success check to perform another check
+  HEALTH_TARGET_ADDRESSES: ${HEALTH_TARGET_ADDRESSES:-cloudflare.com:443} # CSV of host:port to TLS dial on every internal health check
   HEALTH_SERVER_ADDRESS: 127.0.0.1:9999 # Internal health check server listening address
 
 # https://github.com/qdm12/gluetun-wiki/blob/main/setup/options/others.md
@@ -96,10 +94,10 @@ services:
       - ${TRANSMISSION_HTTP_PORT:-9091}:9091 # WebUI
       - ${TRANSMISSION_TORRENT_PORT:-51413}:51413 # Torrent Port TCP
       - ${TRANSMISSION_TORRENT_PORT:-51413}:51413/udp # Torrent Port UDP
-      # Transmission Lat-Team
-      - ${TRANSMISSION_LATTEAM_HTTP_PORT:-9092}:9092 # WebUI
-      - ${TRANSMISSION_LATTEAM_TORRENT_PORT:-51414}:51414 # Torrent Port TCP
-      - ${TRANSMISSION_LATTEAM_TORRENT_PORT:-51414}:51414/udp # Torrent Port UDP
+      # Transmission Lat-Team (disabled: uncomment together with its block in docker-compose.yml)
+      # - ${TRANSMISSION_LATTEAM_HTTP_PORT:-9092}:9092 # WebUI
+      # - ${TRANSMISSION_LATTEAM_TORRENT_PORT:-51414}:51414 # Torrent Port TCP
+      # - ${TRANSMISSION_LATTEAM_TORRENT_PORT:-51414}:51414/udp # Torrent Port UDP
       # Prowlarr
       # - ${PROWLARR_HTTP_PORT:-9696}:9696
     volumes:

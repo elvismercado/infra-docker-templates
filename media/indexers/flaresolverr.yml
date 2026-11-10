@@ -19,11 +19,9 @@ services:
     environment:
       <<: *base-env
       LANG: ${LANG:-en_GB}
-      TEST_URL: https://www.wikipedia.org
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      LOG_FILE: ${LOG_FILE:-none}
+      LOG_FILE: ${LOG_FILE:-} # empty = stdout only; "none" would be treated as a file path
       LOG_HTML: ${LOG_HTML:-false}
-      CAPTCHA_SOLVER: ${CAPTCHA_SOLVER:-none}
     deploy:
       replicas: ${REPLICAS:-3} # can't set container_name and flaresolverr as container name must be unique
     labels:

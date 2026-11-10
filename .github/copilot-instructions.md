@@ -41,7 +41,8 @@
 
 ## Override Files
 - WUD: `docker-compose.wud.yml` — header comment describing update strategy
-  - Standard labels: `wud.watch=true`, `wud.tag.include=^\d+\.\d+\.\d+$$`
+  - Semver-pinned images: `wud.watch=true`, `wud.tag.include=^\d+\.\d+\.\d+$$`
+  - Floating `latest` images: `wud.watch=true`, `wud.watch.digest=true` (explicit: WUD only enables digest watching by default for lscr.io/ghcr.io, not Docker Hub); `wud.tag.include` is not needed (ignored for non-semver tags)
   - Auto-update minor/patch: `wud.trigger.include=smtp.gmail,docker.local:minor`
   - Auto-update all versions (infrastructure/trusted images): `wud.trigger.include=smtp.gmail,docker.local`
   - Notify only (pinned/critical images): `wud.trigger.include=smtp.gmail`

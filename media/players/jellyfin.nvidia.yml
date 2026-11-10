@@ -1,13 +1,22 @@
 # Jellyfin
-# nvidia
+# nvidia override - combine with players/jellyfin.yml (merged on top of it).
+# https://github.com/linuxserver/docker-jellyfin#nvidia
+#
+# Unraid (Nvidia Driver plugin): use the runtime form below (README: --runtime=nvidia + NVIDIA_VISIBLE_DEVICES).
+# Merged with jellyfin.yml, the Intel /dev/dri device and DOCKER_MODS (OpenCL Intel) stay set; they are
+# harmless but unused on an Nvidia-only host (leave INTEL_GPU unset; remove DOCKER_MODS in jellyfin.yml if unwanted).
 
 services:
   jellyfin:
-    # runtime: nvidia
-    devices:
-      - driver: nvidia
-        count: all
-        capabilities: [gpu, video, utility]
+    runtime: nvidia
     environment:
-      NVIDIA_VISIBLE_DEVICES: all
-      NVIDIA_DRIVER_CAPABILITIES: video,utility,compute
+      NVIDIA_VISIBLE_DEVICES: all # or a GPU UUID: nvidia-smi --query-gpu=gpu_name,gpu_uuid --format=csv
+      NVIDIA_DRIVER_CAPABILITIES: compute,video,utility
+    # Alternative to `runtime: nvidia` for hosts with nvidia-container-toolkit (Compose spec GPU reservation):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]

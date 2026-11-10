@@ -1,103 +1,132 @@
 # WUD (What's Up Docker?) labels for Media Stack
+#
+# - Floating `latest` images are watched by digest. `wud.watch.digest=true` is explicit because WUD
+#   only enables it by default for lscr.io and ghcr.io, not Docker Hub (sh-seekarr).
+# - `wud.tag.include` is left out for `latest` on purpose: WUD ignores it for non-semver tags.
+# - Recyclarr has no `latest` tag: it follows the major tag in RECYCLARR_VERSION (default 8). The tag filter keeps WUD
+#   on that tag (it never proposes the next major) and digest watching picks up the new images.
+# - `docker.local:minor` auto-updates. For digest updates WUD only honours the `minor` limit from
+#   v9.8 on, and only when the image has an org.opencontainers.image.version label; otherwise every
+#   new digest is applied, major versions included.
+# - `docker.local` without a threshold (FlareSolverr) applies every new image, major versions included.
+# - `smtp.gmail` only = notify only: update by hand with `docker compose pull && docker compose up -d`.
+# - Transmission is pinned in .env (TRANSMISSION_VERSION), so it keeps a semver tag filter.
 
 services:
-  # Players — notify + auto-update minor/patch
+  # Players — notify + auto-update
   jellyfin:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
 
-  # Requests — notify + auto-update minor/patch
+  # Requests — notify + auto-update
   seerr:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
 
-  # Automation utilities — notify + auto-update minor/patch
+  # Automation utilities — notify + auto-update
   sh-seekarr-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^v?\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   sh-seekarr-anime:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^v?\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
 
-  # Managers — notify + auto-update minor/patch
+  # Managers — notify + auto-update
   radarr-movies-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   radarr-movies-anime-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   sonarr-series-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   sonarr-series-anime-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
+  # Recyclarr follows its major tag
   recyclarr:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^7\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
+      - "wud.tag.include=^${RECYCLARR_VERSION:-8}$$"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   bazarr-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
   bazarr-anime-hd:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
 
-  # Indexers — notify + auto-update minor/patch
+  # Indexers — notify + auto-update
   prowlarr:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail,docker.local:minor"
+  flaresolverr:
+    labels:
+      - "wud.watch=true"
+      - "wud.watch.digest=true"
+      - "wud.trigger.include=smtp.gmail,docker.local"
 
   # Downloaders — notify only (behind VPN, manual update recommended)
   nzbget:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail"
   transmission:
     labels:
       - "wud.watch=true"
       - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
       - "wud.trigger.include=smtp.gmail"
-  transmission-lat-team:
-    labels:
-      - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
-      - "wud.trigger.include=smtp.gmail"
 
-  # VPN — notify only (critical infrastructure)
+  # VPN — notify only (other containers share its network namespace, so update by hand and recreate them together)
   gluetun:
     labels:
       - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+      - "wud.watch.digest=true"
       - "wud.trigger.include=smtp.gmail"
 
-  # Indexer utilities — notify only
-  flaresolverr:
-    labels:
-      - "wud.watch=true"
-      - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
-      - "wud.trigger.include=smtp.gmail"
+  # Optional services - uncomment together with their block in docker-compose.yml
+  # kavita:
+  #   labels:
+  #     - "wud.watch=true"
+  #     - "wud.watch.digest=true"
+  #     - "wud.trigger.include=smtp.gmail,docker.local:minor"
+  # autobrr:
+  #   labels:
+  #     - "wud.watch=true"
+  #     - "wud.watch.digest=true"
+  #     - "wud.trigger.include=smtp.gmail,docker.local:minor"
+  # lidarr:
+  #   labels:
+  #     - "wud.watch=true"
+  #     - "wud.watch.digest=true"
+  #     - "wud.trigger.include=smtp.gmail,docker.local:minor"
+  # transmission-lat-team:
+  #   labels:
+  #     - "wud.watch=true"
+  #     - "wud.tag.include=^\\d+\\.\\d+\\.\\d+$$"
+  #     - "wud.trigger.include=smtp.gmail"
